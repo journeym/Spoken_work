@@ -126,7 +126,7 @@ local function Scan(mapID)
 	ScanAchievement(mapID, result)
 
 	local info = C_MapExplorationInfo
-	if not (info and info.GetExploredMapTextures and info.GetExploredAreaIDsAtPosition and C_Map.GetMapArtLayers) then
+	if not (info and info.GetExploredMapTextures and info.GetExploredAreaIDsAtPosition and C_Map and C_Map.GetMapArtLayers) then
 		return result
 	end
 	local ok, overlays = pcall(info.GetExploredMapTextures, mapID)
