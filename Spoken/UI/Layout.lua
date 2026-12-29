@@ -12,6 +12,10 @@
 
 local format = string.format
 
+-- ClassicAPI can expose modern clipping on WotLK without native renderer support.
+local _, _, _, NATIVE_INTERFACE = GetBuildInfo()
+local HAS_NATIVE_CHILD_CLIPPING = (NATIVE_INTERFACE or 0) >= 70000
+
 local function Count(list)
     local n = 0
     for _ in ipairs(list) do
@@ -2677,7 +2681,7 @@ function Layout.Scroll(parent)
 
     local scroll = CreateFrame("ScrollFrame", nil, parent)
     scroll:SetAllPoints(parent)
-    if scroll.SetClipsChildren then
+    if HAS_NATIVE_CHILD_CLIPPING and scroll.SetClipsChildren then
         scroll:SetClipsChildren(true)
     end
     scroll:EnableMouseWheel(true)
