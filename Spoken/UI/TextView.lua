@@ -463,9 +463,12 @@ function SpokenTextView.Create(parent, owner)
 	picture:Hide()
 	view.picture = picture
 	if child.CreateMaskTexture and picture.AddMaskTexture then
-		view.pictureMask = child:CreateMaskTexture()
-		view.pictureMask:SetAllPoints(picture)
-		picture:AddMaskTexture(view.pictureMask)
+		local mask = child:CreateMaskTexture()
+		if mask then
+			view.pictureMask = mask
+			mask:SetAllPoints(picture)
+			picture:AddMaskTexture(mask)
+		end
 	end
 
 	-- An anchored frame has no resolved width until it has been laid out, so the
