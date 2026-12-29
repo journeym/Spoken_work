@@ -46,7 +46,8 @@ function SpokenZones:SetupOptions()
 		return
 	end
 
-	local modernSettings = Settings
+	local _, _, _, nativeInterface = GetBuildInfo()
+	local modernSettings = (nativeInterface or 0) >= 100000 and Settings
         and Settings.RegisterCanvasLayoutCategory
         and Settings.RegisterAddOnCategory
 
