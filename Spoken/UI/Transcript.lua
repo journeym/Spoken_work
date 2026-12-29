@@ -466,6 +466,9 @@ function Transcript:Render()
             end
         elseif not (progress and progress >= 1) then typedTo = 0 end
     end
+    -- ClassicAPI exposes SetClipsChildren on 3.3.5. On the first render
+    -- that enables the glide path before Glide has initialized self.top.
+    self.top = self.top or self.topTarget or 1
     local first = math.floor(self.top)
     local key = format("%d:%d:%d:%d:%d:%d:%d", first, highlighted or 0, neighbor or 0, n, typedTo or -1,
         typedPiece or 0, typedChars or 0)
