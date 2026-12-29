@@ -458,7 +458,9 @@ function SpokenTextView.Create(parent, owner)
 	view.text = text
 
 	BuildScrollBar(view, parent)
-	BuildFade(view, parent)
+	-- The texture-copy fade relies on clipping/gradient behaviour absent from native WotLK.
+	-- ClassicAPI may expose the newer methods, but that does not make the renderer compatible.
+	if HAS_NATIVE_CHILD_CLIPPING then BuildFade(view, parent) end
 
 	-- Masked only where the client has mask textures.
 	local picture = child:CreateTexture(nil, "ARTWORK")
