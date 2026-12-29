@@ -1,3 +1,7 @@
+-- ClassicAPI can expose modern ScrollFrame methods on older clients; the native interface is authoritative.
+local _, _, _, NATIVE_INTERFACE = GetBuildInfo()
+local HAS_NATIVE_CHILD_CLIPPING = (NATIVE_INTERFACE or 0) >= 70000
+
 -- WotLK 3.3.5a compatibility: SetShown is unavailable.
 local function SetVisible(frame, shown)
     if frame.SetShown then
@@ -940,7 +944,7 @@ function C.NewList(panel, opts)
 	local scroll = CreateFrame("ScrollFrame", nil, inset)
 	scroll:SetPoint("TOPLEFT", inset, "TOPLEFT", 4, -4)
 	scroll:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -4, 4)
-	if scroll.SetClipsChildren then scroll:SetClipsChildren(true) end
+	if HAS_NATIVE_CHILD_CLIPPING and scroll.SetClipsChildren then scroll:SetClipsChildren(true) end
 	scroll:EnableMouseWheel(true)
 	scroll:SetScript("OnMouseWheel", function(self, delta)
 		local range = math.max(0, (list.child:GetHeight() or 0) - (self:GetHeight() or 0))
