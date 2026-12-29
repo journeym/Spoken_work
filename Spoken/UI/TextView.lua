@@ -462,9 +462,10 @@ function SpokenTextView.Create(parent, owner)
 	picture:SetAlpha(PICTURE_ALPHA)
 	picture:Hide()
 	view.picture = picture
-	-- ClassicAPI exposes these methods on 3.3.5, but its compatibility surface
-	-- does not make the legacy client a native MaskTexture-capable client.
-	if not Version.IsAnyLegacy and child.CreateMaskTexture and picture.AddMaskTexture then
+	-- ClassicAPI may expose modern mask methods on 3.3.5. Only use them on
+	-- clients whose native interface includes mask textures.
+	local _, _, _, interface = GetBuildInfo()
+	if (interface or 0) >= 70000 and child.CreateMaskTexture and picture.AddMaskTexture then
 		local mask = child:CreateMaskTexture()
 		if mask then
 			view.pictureMask = mask
