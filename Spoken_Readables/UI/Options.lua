@@ -32,7 +32,8 @@ function SpokenBooks:SetupOptions()
 	if panel then
 		return
 	end
-	local modernSettings = Settings
+	local _, _, _, nativeInterface = GetBuildInfo()
+	local modernSettings = (nativeInterface or 0) >= 100000 and Settings
 		and Settings.RegisterCanvasLayoutCategory
 		and Settings.RegisterAddOnCategory
 	-- The words every module's page shares, kept in Spoken.
