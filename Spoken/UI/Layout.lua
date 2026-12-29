@@ -129,7 +129,7 @@ end
 -- so a test that switches clients after loading it gets the client it switched to. 1.12's
 -- GetBuildInfo has no interface number at all.
 local function Legacy()
-    if WOW_PROJECT_ID ~= nil or not GetBuildInfo then return false end
+    if not GetBuildInfo then return false end
     local _, _, _, interface = GetBuildInfo()
     return interface == nil or interface < 30000
 end
@@ -1135,9 +1135,8 @@ function Layout:Slider(label, minValue, maxValue, step, read, write, apply, show
         frame = CreateFrame("Frame", nil, parent)
         frame:SetWidth(SLIDER_WIDTH)
         frame:SetHeight(20)
-        -- OptionsSliderTemplate is the legacy clients' name for it; WOW_PROJECT_ID exists on
-        -- every client that calls it UISliderTemplate.
-        local template = WOW_PROJECT_ID == nil and "OptionsSliderTemplate" or "UISliderTemplate"
+        -- This addon targets the 3.3.5 client.
+        local template = "OptionsSliderTemplate"
         slider = CreateFrame("Slider", nil, frame, template)
         -- Both load-bearing: a slider given neither draws nothing at all.
         slider:SetHeight(16)
