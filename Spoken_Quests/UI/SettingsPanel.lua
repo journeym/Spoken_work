@@ -7,6 +7,9 @@ setfenv(1, VoiceOver)
 -- legacy clients, which have no Settings API at all, it fills the window OpenConfigWindow shows:
 -- there the window and the slash commands are the whole interface, as they have always been.
 
+local _, _, _, NATIVE_INTERFACE = GetBuildInfo()
+local HAS_SETTINGS_CANVAS = (NATIVE_INTERFACE or 0) >= 100000
+
 SettingsPanel = {}
 
 -- The game's settings list sets its rows 25 in from the canvas's left.
@@ -21,7 +24,7 @@ end
 local panel
 
 function SettingsPanel:Setup()
-    if panel or not (Settings and Settings.RegisterCanvasLayoutCategory) then
+    if panel or not (HAS_SETTINGS_CANVAS and Settings and Settings.RegisterCanvasLayoutCategory) then
         return
     end
     panel = CreateFrame("Frame", "SpokenQuestsOptionsPanel", UIParent)
