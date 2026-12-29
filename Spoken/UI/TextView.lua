@@ -15,6 +15,9 @@
 -- clean line: a strip of the page's own background (TextView:SetFadeSource), drawn over the
 -- text, clear on the inside and solid at the edge.
 
+local _, _, _, NATIVE_INTERFACE = GetBuildInfo()
+local HAS_NATIVE_CHILD_CLIPPING = (NATIVE_INTERFACE or 0) >= 70000
+
 SpokenTextView = {}
 
 local SCROLL_STEP = 28
@@ -428,7 +431,7 @@ function SpokenTextView.Create(parent, owner)
 	view.range = 0
 
 	local scroll = CreateFrame("ScrollFrame", nil, parent)
-	if scroll.SetClipsChildren then
+	if HAS_NATIVE_CHILD_CLIPPING and scroll.SetClipsChildren then
 		scroll:SetClipsChildren(true)
 	end
 	scroll:EnableMouseWheel(true)
@@ -464,8 +467,7 @@ function SpokenTextView.Create(parent, owner)
 	view.picture = picture
 	-- ClassicAPI may expose modern mask methods on 3.3.5. Only use them on
 	-- clients whose native interface includes mask textures.
-	local _, _, _, interface = GetBuildInfo()
-	if (interface or 0) >= 70000 and child.CreateMaskTexture and picture.AddMaskTexture then
+	if HAS_NATIVE_CHILD_CLIPPING and child.CreateMaskTexture and picture.AddMaskTexture then
 		local mask = child:CreateMaskTexture()
 		if mask then
 			view.pictureMask = mask
