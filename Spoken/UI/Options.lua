@@ -6,6 +6,9 @@ setfenv(1, SpokenEnv)
 -- Settings.RegisterCanvasLayoutCategory is the modern path and exists on every current
 -- client. The three legacy clients have no Settings API at all; there the same
 -- panel is a movable window opened with /spoken options. One builder, two hosts.
+local _, _, _, NATIVE_INTERFACE = GetBuildInfo()
+local HAS_SETTINGS_CANVAS = (NATIVE_INTERFACE or 0) >= 100000
+
 Options = {}
 
 -- The game's settings list sets its rows 25 in from the canvas's left.
@@ -1198,7 +1201,7 @@ end
 
 function Options:Setup()
     if panel then return end
-    local canvas = Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory
+    local canvas = HAS_SETTINGS_CANVAS and Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory
     Build(canvas)
     -- Rows come and go with the way lines are shown; the window or scroller follows what is left.
     panel.layout.onResize = function() FitWindow() end
@@ -1253,7 +1256,7 @@ end
 --- on its tab, and `page.category` is Spoken's own entry once registered. Nil where the client
 --- has no settings canvas, and the feature addon registers a page of its own.
 function Options:AddPage(frame, name, order, layout, pageScroller)
-    if not (Settings and Settings.RegisterCanvasLayoutCategory) then return nil end
+    if not (HAS_SETTINGS_CANVAS and Settings and Settings.RegisterCanvasLayoutCategory) then return nil end
     -- The layout and its scroller come along so the search on Home can reach this page's rows.
     local page = { frame = frame, name = name, order = order or 100, layout = layout, scroller = pageScroller }
     page.Open = function() return Options:OpenPage(page.order) end
@@ -1298,7 +1301,7 @@ end
 function Options:AddLink(text, onClick)
     -- Where the feature addons' pages nest under this one, the settings list already leads
     -- to each of them, and a button to the same place is a second way to say one thing.
-    if Settings and Settings.RegisterCanvasLayoutSubcategory then return end
+    if HAS_SETTINGS_CANVAS and Settings and Settings.RegisterCanvasLayoutSubcategory then return end
     -- Feature addons call this from ADDON_LOADED; the panel is built at PLAYER_LOGIN.
     if not panel then
         table.insert(pendingLinks, { text = text, onClick = onClick })
@@ -1326,7 +1329,7 @@ function Options:Close()
 end
 
 function Options:Open()
-    if self.category and Settings and Settings.OpenToCategory then
+    if self.category and HAS_SETTINGS_CANVAS and Settings and Settings.OpenToCategory then
         Layout.OpenCategory(self.category, L.OPT_OPEN_COMBAT)
     elseif panel then
         panel:SetShown(not panel:IsShown())
